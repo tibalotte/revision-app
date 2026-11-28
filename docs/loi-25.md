@@ -25,6 +25,8 @@ l'organisation qui exploite la plateforme doit encore faire.
 | Révision adaptative (FSRS) | Seuls juste/faux et la date sont conservés, jamais le texte saisi ; correction côté serveur ; les élèves sont informés sur la page de révision et dans la politique ; aucune décision automatisée (ni note ni sanction) | `src/app/actions/review.ts`, `ReviewLog` |
 | Destruction quand la finalité est atteinte | Quand un élève quitte une classe ou en est retiré, ou quand la classe est supprimée, ses données de révision des parcours qui ne lui sont plus accessibles sont supprimées | `purgeInaccessibleReviews` dans `src/lib/review-service.ts` |
 | Nouveau consentement si la politique change | Un compte qui a accepté une version antérieure est redirigé vers `/consentement` : il accepte la nouvelle version ou supprime son compte | `requireUser` dans `src/lib/auth.ts`, `src/app/consentement/` |
+| Tableau de bord enseignant proportionné | L'enseignant voit des indicateurs agrégés (vues, ancrées, réussite, dernière activité) pour les élèves de ses propres classes, jamais le détail réponse par réponse ni le courriel ; rappel affiché : pas de note ni de sanction fondée uniquement sur ces indicateurs | `src/app/enseignant/parcours/[id]/suivi/page.tsx`, `src/lib/stats.ts` |
+| Mode examen sans collecte | Correction côté serveur, rien n'est enregistré, le planning FSRS n'est pas modifié | `src/app/actions/exam.ts` |
 | Durée de conservation limitée | Sessions de 30 jours, purgées à expiration | `src/lib/auth.ts` |
 | Sécurité | Mots de passe hachés (bcrypt) ; jeton de session aléatoire stocké haché ; témoin `httpOnly`, `SameSite=Lax`, `Secure` en production | `src/lib/auth.ts` |
 

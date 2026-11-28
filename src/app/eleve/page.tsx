@@ -48,7 +48,12 @@ export default async function StudentHome() {
 
       {decks.length > 0 && (
         <section className="space-y-3">
-          <h2 className="text-lg font-semibold">Mon planning</h2>
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-lg font-semibold">Mon planning</h2>
+            <Link href="/eleve/progression" className="text-sm font-semibold text-brand-600 hover:underline">
+              Ma progression →
+            </Link>
+          </div>
           <div className="card space-y-3">
             <p>
               {todayTotal > 0 ? (

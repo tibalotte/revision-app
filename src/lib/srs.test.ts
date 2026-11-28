@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { clampToDeadline, isAnchored, isDue, pickNext, review } from "./srs";
-import { forecast } from "./planning";
+import { activeStreak, dailyActivity, dayKey, forecast } from "./planning";
 
 const T0 = new Date("2026-01-10T12:00:00Z");
 const day = 24 * 60 * 60 * 1000;
@@ -85,4 +85,24 @@ test("pickNext: overdue, then new, then learning cards; avoids the last question
   assert.equal(pickNext([{ id: "d" }], cards, T0, null, true)?.id, "d");
   // Last question is served again only if it is the only one left.
   assert.equal(pickNext([{ id: "b" }], cards, T0, "b", false)?.id, "b");
+});
+
+test("dailyActivity and activeStreak", () => {
+  const now = new Date("2026-03-10T15:00:00Z");
+  const h = 3600e3;
+  const logs = [
+    { reviewedAt: new Date(now.getTime() - h), correct: true },
+    { reviewedAt: new Date(now.getTime() - 2 * h), correct: false },
+    { reviewedAt: new Date(now.getTime() - 24 * h), correct: true },
+    { reviewedAt: new Date(now.getTime() - 30 * 24 * h), correct: true }, // outside window
+  ];
+  const days = dailyActivity(logs, now);
+  assert.equal(days.length, 14);
+  assert.deepEqual([days[13].correct, days[13].wrong], [1, 1]);
+  assert.equal(days[12].correct, 1);
+  const active = new Set(logs.map((l) => dayKey(l.reviewedAt)));
+  assert.equal(activeStreak(active, now), 2);
+  // Nothing today yet: streak counted up to yesterday.
+  assert.equal(activeStreak(new Set([dayKey(new Date(now.getTime() - 24 * h))]), now), 1);
+  assert.equal(activeStreak(new Set(), now), 0);
 });

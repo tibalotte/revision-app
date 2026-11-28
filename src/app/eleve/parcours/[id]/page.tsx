@@ -19,7 +19,12 @@ export default async function StudentDeckPage({ params }: { params: Promise<{ id
   return (
     <div className="mx-auto max-w-2xl space-y-4">
       <Link href="/eleve" className="text-sm text-brand-600 hover:underline">← Mes révisions</Link>
-      <h1 className="text-2xl font-bold">{deck.title}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold">{deck.title}</h1>
+        {deck.questions.length > 0 && (
+          <Link href={`/eleve/parcours/${deck.id}/examen`} className="btn-secondary">Mode examen</Link>
+        )}
+      </div>
       {deck.description && <p className="text-slate-600">{deck.description}</p>}
       {deck.questions.length === 0 ? (
         <p className="card text-slate-600">Ce parcours ne contient pas encore de questions.</p>

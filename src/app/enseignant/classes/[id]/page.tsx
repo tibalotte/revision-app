@@ -48,8 +48,9 @@ export default async function ClassroomPage({ params }: { params: Promise<{ id: 
         ) : (
           <ul className="card divide-y divide-slate-100 p-0">
             {classroom.assignments.map(({ deck }) => (
-              <li key={deck.id}>
-                <Link href={`/enseignant/parcours/${deck.id}`} className="block px-5 py-3 hover:bg-slate-50">{deck.title}</Link>
+              <li key={deck.id} className="flex items-center justify-between gap-3 px-5 py-3">
+                <Link href={`/enseignant/parcours/${deck.id}`} className="font-medium hover:text-brand-600">{deck.title}</Link>
+                <Link href={`/enseignant/parcours/${deck.id}/suivi?classe=${classroom.id}`} className="btn-secondary">Suivi</Link>
               </li>
             ))}
           </ul>

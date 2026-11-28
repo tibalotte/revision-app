@@ -14,7 +14,10 @@ Conçue pour respecter la Loi 25 (Québec) : voir [`docs/loi-25.md`](docs/loi-25
       élève (rien n'est encore enregistré).
 - [x] **Étape 3 — Révision** : répétition espacée FSRS (`ts-fsrs`), correction côté serveur, seuil d'ancrage,
       échéance (les révisions sont ramenées avant la date), planning personnel sur 7 jours, entraînement en avance.
-- [ ] **Étape 4 — Suivi** : tableau de bord enseignant, progression élève, mode examen.
+- [x] **Étape 4 — Suivi** : tableau de bord enseignant par classe (élèves actifs, complétion, ancrage, réussite ;
+      détail par élève et par question ; questions à retravailler), page « Ma progression » de l'élève
+      (série, activité sur 14 jours, avancement par parcours), mode examen (ordre aléatoire, limite de temps
+      facultative, correction à la fin, rien d'enregistré).
 - [ ] **Étape 5 — IA et exports** : génération de questions depuis un cours, export Excel.
 
 ## Technologies
@@ -31,7 +34,7 @@ cp .env.example .env        # puis ajustez DATABASE_URL
 npm install
 npx prisma migrate dev      # crée les tables
 npm run dev                 # http://localhost:3000
-npm test                    # tests unitaires (questions, FSRS, planning)
+npm test                    # tests unitaires (questions, FSRS, planning, statistiques)
 ```
 
 ### Variables d'environnement

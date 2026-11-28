@@ -59,8 +59,9 @@ export default function PrivacyPolicyPage() {
       <ul>
         <li>vous-même ;</li>
         <li>
-          les enseignants des classes que vous avez rejointes, qui voient votre nom (pas votre adresse courriel) et,
-          à venir, votre progression dans leurs parcours ;
+          les enseignants des classes que vous avez rejointes, qui voient votre nom (pas votre adresse courriel) et
+          des indicateurs de progression dans leurs parcours : questions vues, questions ancrées, taux de réussite et
+          date de dernière activité. Ils ne voient pas le détail de chacune de vos réponses ;
         </li>
         <li>les personnes de notre organisation qui en ont besoin pour assurer le service, dans la limite de leurs fonctions.</li>
       </ul>
@@ -84,6 +85,9 @@ export default function PrivacyPolicyPage() {
           porter plainte auprès de la Commission d&apos;accès à l&apos;information du Québec.
         </li>
       </ul>
+
+      <h2>Mode examen</h2>
+      <p>Les réponses données en mode examen sont corrigées puis oubliées : elles ne sont pas enregistrées.</p>
 
       <h2>Élèves de moins de 14 ans</h2>
       <p>

@@ -26,9 +26,14 @@ export default async function DeckPage({ params }: { params: Promise<{ id: strin
           <Link href="/enseignant/parcours" className="text-sm text-brand-600 hover:underline">← Mes parcours</Link>
           <h1 className="text-2xl font-bold">{deck.title}</h1>
         </div>
-        {deck.questions.length > 0 && (
-          <Link href={`/enseignant/parcours/${deck.id}/apercu`} className="btn-secondary">Tester le parcours</Link>
-        )}
+        <div className="flex flex-wrap gap-2">
+          {deck.assignments.length > 0 && (
+            <Link href={`/enseignant/parcours/${deck.id}/suivi`} className="btn-primary">Suivi des élèves</Link>
+          )}
+          {deck.questions.length > 0 && (
+            <Link href={`/enseignant/parcours/${deck.id}/apercu`} className="btn-secondary">Tester le parcours</Link>
+          )}
+        </div>
       </div>
 
       <section className="space-y-3">
