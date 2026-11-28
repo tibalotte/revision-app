@@ -43,10 +43,7 @@ export function SignupForm() {
       {role === "STUDENT" && (
         <label className="flex items-start gap-2 text-sm">
           <input type="checkbox" name="ageConfirmed" className="mt-1" />
-          <span>
-            J&apos;ai 14 ans ou plus. <span className="text-slate-500">(En dessous de 14 ans, le consentement
-            d&apos;un parent ou tuteur est obligatoire : demandez à votre enseignant.)</span>
-          </span>
+          <span>J&apos;ai 14 ans ou plus.</span>
         </label>
       )}
       <label className="flex items-start gap-2 text-sm">
@@ -56,7 +53,7 @@ export function SignupForm() {
           <Link href="/confidentialite" target="_blank" className="text-brand-600 underline">
             politique de confidentialité
           </Link>{" "}
-          et j&apos;accepte que mes renseignements personnels soient utilisés aux fins qui y sont décrites.
+          et je comprends comment mes renseignements personnels sont utilisés.
         </span>
       </label>
       <FormError message={state?.error} />

@@ -19,7 +19,7 @@ const signupSchema = z.object({
   email: z.email("Adresse e-mail invalide.").trim().toLowerCase(),
   password: z.string().min(8, "Le mot de passe doit contenir au moins 8 caractères.").max(200),
   role: z.enum(["TEACHER", "STUDENT"], { message: "Choisissez un rôle." }),
-  privacyConsent: z.literal("on", { message: "Vous devez accepter la politique de confidentialité pour créer un compte." }),
+  privacyConsent: z.literal("on", { message: "Vous devez prendre connaissance de la politique de confidentialité pour créer un compte." }),
   ageConfirmed: z.literal("on").optional(),
 });
 
@@ -30,7 +30,7 @@ export async function signup(_prev: FormState, formData: FormData): Promise<Form
   const { name, email, password, role, ageConfirmed } = parsed.data;
   if (role === "STUDENT" && !ageConfirmed) {
     return {
-      error: `Les élèves de moins de ${MIN_SELF_SIGNUP_AGE} ans ne peuvent pas créer leur compte eux-mêmes : le consentement d'un parent ou tuteur est requis.`,
+      error: `La plateforme est réservée aux élèves de ${MIN_SELF_SIGNUP_AGE} ans ou plus.`,
       values,
     };
   }

@@ -31,11 +31,11 @@ export default async function ConsentPage() {
           (version {POLICY_VERSION}) avant de continuer.
         </p>
         <form action={acceptPolicy}>
-          <SubmitButton pendingText="Enregistrement…">J&apos;accepte et je continue</SubmitButton>
+          <SubmitButton pendingText="Enregistrement…">J&apos;en ai pris connaissance, continuer</SubmitButton>
         </form>
       </div>
       <details className="card">
-        <summary className="cursor-pointer font-medium">Je refuse : supprimer mon compte</summary>
+        <summary className="cursor-pointer font-medium">Je ne souhaite plus utiliser la plateforme : supprimer mon compte</summary>
         <div className="mt-3">
           <DeleteAccountForm />
         </div>
