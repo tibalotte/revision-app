@@ -22,6 +22,9 @@ l'organisation qui exploite la plateforme doit encore faire.
 | Confidentialité par défaut | L'enseignant voit le nom des élèves, pas leur courriel | `src/app/enseignant/classes/[id]/page.tsx` |
 | Pas de collecte superflue pendant l'entraînement | Les réponses de l'entraînement libre (étape 2) restent dans le navigateur ; rien n'est envoyé ni enregistré | `src/components/questions/practice-player.tsx` |
 | Cloisonnement | Un élève n'accède à un parcours que s'il est inscrit à une classe à laquelle il est attribué ; un enseignant ne voit que ses propres parcours et classes | `src/app/eleve/parcours/[id]/page.tsx`, `src/app/actions/decks.ts` |
+| Révision adaptative (FSRS) | Seuls juste/faux et la date sont conservés, jamais le texte saisi ; correction côté serveur ; les élèves sont informés sur la page de révision et dans la politique ; aucune décision automatisée (ni note ni sanction) | `src/app/actions/review.ts`, `ReviewLog` |
+| Destruction quand la finalité est atteinte | Quand un élève quitte une classe ou en est retiré, ou quand la classe est supprimée, ses données de révision des parcours qui ne lui sont plus accessibles sont supprimées | `purgeInaccessibleReviews` dans `src/lib/review-service.ts` |
+| Nouveau consentement si la politique change | Un compte qui a accepté une version antérieure est redirigé vers `/consentement` : il accepte la nouvelle version ou supprime son compte | `requireUser` dans `src/lib/auth.ts`, `src/app/consentement/` |
 | Durée de conservation limitée | Sessions de 30 jours, purgées à expiration | `src/lib/auth.ts` |
 | Sécurité | Mots de passe hachés (bcrypt) ; jeton de session aléatoire stocké haché ; témoin `httpOnly`, `SameSite=Lax`, `Secure` en production | `src/lib/auth.ts` |
 
@@ -45,9 +48,10 @@ l'organisation qui exploite la plateforme doit encore faire.
 
 - **Comptes des moins de 14 ans** : création par l'enseignant ou l'établissement, avec consentement parental
   documenté (nom du parent ou tuteur, date, moyen).
-- **Révision adaptative (étape 3)** : l'analyse des réponses pour adapter les révisions peut s'apparenter à du
-  *profilage*. Il faudra en informer clairement l'élève (déjà annoncé dans la politique), limiter l'usage à la
-  révision, et ne jamais en tirer de décision automatisée à son sujet (note, sanction) sans intervention humaine.
+- **Révision adaptative** (faite, étape 3) : l'analyse des résultats peut s'apparenter à du *profilage* au sens de
+  la loi. L'élève en est informé, l'usage est limité à la planification des révisions et à l'affichage de la
+  progression. À faire valider dans l'EFVP. Ne jamais en tirer de note ou de décision automatisée.
+
 - **Génération par IA (étape 5)** : ne pas envoyer de renseignements personnels au fournisseur d'IA (seulement le
   contenu de cours) ; le fournisseur étant hors Québec, l'inclure dans l'EFVP.
 - **Export côté enseignant** : un export Excel des résultats est une communication de renseignements personnels :

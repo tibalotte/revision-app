@@ -169,3 +169,87 @@ export function emptyQuestion(type: QuestionType): QuestionInput {
       return { type, prompt: "", data: { pairs: [{ left: "", right: "" }, { left: "", right: "" }] } };
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* Student-facing view: graded on the server, so no answers are sent. */
+/* ------------------------------------------------------------------ */
+
+export type PublicQuestion = { id: string; explanation?: never } & (
+  | { type: "MCQ"; prompt: string; choices: string[]; multiple: boolean }
+  | { type: "FLASHCARD"; prompt: string; back: string }
+  | { type: "OPEN"; prompt: string }
+  | { type: "CLOZE"; parts: string[] }
+  | { type: "MATCHING"; prompt: string; lefts: string[]; rights: string[] }
+);
+
+/** Strips everything that would reveal the answer. `shuffle` is injected so callers control randomness. */
+export function toPublicQuestion(id: string, q: QuestionInput, shuffle: <T>(a: T[]) => T[]): PublicQuestion {
+  switch (q.type) {
+    case "MCQ":
+      return {
+        id,
+        type: q.type,
+        prompt: q.prompt,
+        choices: q.data.choices.map((c) => c.text),
+        multiple: q.data.choices.filter((c) => c.correct).length > 1,
+      };
+    case "FLASHCARD":
+      // The back is shown so the student can self-assess; nothing to hide.
+      return { id, type: q.type, prompt: q.prompt, back: q.data.back };
+    case "OPEN":
+      return { id, type: q.type, prompt: q.prompt };
+    case "CLOZE":
+      return { id, type: q.type, parts: parseCloze(q.prompt).parts };
+    case "MATCHING":
+      return {
+        id,
+        type: q.type,
+        prompt: q.prompt,
+        lefts: q.data.pairs.map((p) => p.left),
+        rights: shuffle(q.data.pairs.map((p) => p.right)),
+      };
+  }
+}
+
+/** What the review player sends. MATCHING sends the chosen right-hand text for each left item. */
+export type SubmittedAnswer =
+  | Exclude<Answer, { type: "MATCHING" }>
+  | { type: "MATCHING"; chosen: string[] };
+
+export function gradeSubmitted(q: QuestionInput, a: SubmittedAnswer): boolean {
+  if (a.type !== "MATCHING") return gradeAnswer(q, a);
+  if (q.type !== "MATCHING") return false;
+  const rightForLeft = q.data.pairs.map((p, i) =>
+    normalizeAnswer(a.chosen[i] ?? "") === normalizeAnswer(p.right) ? i : -1,
+  );
+  return gradeAnswer(q, { type: "MATCHING", rightForLeft });
+}
+
+const submittedSchema = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("MCQ"), selected: z.array(z.number().int().min(0).max(20)).max(20) }),
+  z.object({ type: z.literal("FLASHCARD"), known: z.boolean() }),
+  z.object({ type: z.literal("OPEN"), text: z.string().max(1000) }),
+  z.object({ type: z.literal("CLOZE"), blanks: z.array(z.string().max(300)).max(50) }),
+  z.object({ type: z.literal("MATCHING"), chosen: z.array(z.string().max(300)).max(20) }),
+]);
+
+export function parseSubmittedAnswer(raw: unknown): SubmittedAnswer | null {
+  const r = submittedSchema.safeParse(raw);
+  return r.success ? r.data : null;
+}
+
+/** Human-readable expected answer, shown after a mistake. */
+export function describeExpected(q: QuestionInput): string | null {
+  switch (q.type) {
+    case "MCQ":
+      return q.data.choices.filter((c) => c.correct).map((c) => c.text).join(" ; ");
+    case "FLASHCARD":
+      return null;
+    case "OPEN":
+      return q.data.acceptedAnswers[0];
+    case "CLOZE":
+      return parseCloze(q.prompt).blanks.map((b) => b[0]).join(" ; ");
+    case "MATCHING":
+      return q.data.pairs.map((p) => `${p.left} → ${p.right}`).join(" ; ");
+  }
+}

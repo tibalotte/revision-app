@@ -3,7 +3,7 @@
  * Incrémenter POLICY_VERSION à chaque changement important de la politique :
  * les consentements enregistrés indiquent quelle version a été acceptée.
  */
-export const POLICY_VERSION = "2026-11-28";
+export const POLICY_VERSION = "2026-11-28.2";
 
 /** Coordonnées de la personne responsable de la protection des renseignements personnels (à publier). */
 export const privacyOfficer = {

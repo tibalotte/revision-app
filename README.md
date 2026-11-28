@@ -12,7 +12,8 @@ Conçue pour respecter la Loi 25 (Québec) : voir [`docs/loi-25.md`](docs/loi-25
 - [x] **Étape 2 — Contenus** : parcours de questions (QCM, flashcards, questions ouvertes, textes à trous,
       associations), éditeur, réordonnancement, attribution aux classes, aperçu enseignant, entraînement libre
       élève (rien n'est encore enregistré).
-- [ ] **Étape 3 — Révision** : répétition espacée, seuil d'ancrage, échéance, planning personnel.
+- [x] **Étape 3 — Révision** : répétition espacée FSRS (`ts-fsrs`), correction côté serveur, seuil d'ancrage,
+      échéance (les révisions sont ramenées avant la date), planning personnel sur 7 jours, entraînement en avance.
 - [ ] **Étape 4 — Suivi** : tableau de bord enseignant, progression élève, mode examen.
 - [ ] **Étape 5 — IA et exports** : génération de questions depuis un cours, export Excel.
 
@@ -30,7 +31,7 @@ cp .env.example .env        # puis ajustez DATABASE_URL
 npm install
 npx prisma migrate dev      # crée les tables
 npm run dev                 # http://localhost:3000
-npm test                    # tests unitaires (logique des questions)
+npm test                    # tests unitaires (questions, FSRS, planning)
 ```
 
 ### Variables d'environnement
@@ -41,3 +42,14 @@ npm test                    # tests unitaires (logique des questions)
 | `ORGANIZATION_NAME` | Nom de l'organisation qui exploite la plateforme (politique de confidentialité) |
 | `PRIVACY_OFFICER_NAME`, `PRIVACY_OFFICER_TITLE`, `PRIVACY_OFFICER_EMAIL` | Responsable de la protection des renseignements personnels (Loi 25) |
 | `HOSTING_LOCATION` | Lieu d'hébergement des données, affiché dans la politique |
+
+## Révision adaptative : fonctionnement
+
+- Chaque réponse est corrigée **sur le serveur** : l'élève ne reçoit jamais les réponses attendues avant d'avoir répondu.
+- Juste → note FSRS « Good », faux → « Again ». FSRS calcule la prochaine date de révision de chaque question.
+- Ordre de présentation : questions en retard, puis nouvelles, puis questions ratées récemment (elles reviennent
+  quelques minutes plus tard dans la même séance).
+- Une question est **ancrée** après *n* bonnes réponses d'affilée (*n* = seuil d'ancrage du parcours, 3 par défaut).
+  Elle continue d'être révisée à intervalles croissants ; une erreur la « désancre ».
+- Si le parcours a une **échéance**, toute révision planifiée après cette date est ramenée la veille.
+- Séances de 20 questions au maximum.

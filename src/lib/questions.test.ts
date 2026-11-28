@@ -1,6 +1,16 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { gradeAnswer, normalizeAnswer, parseCloze, summarizePrompt, validateQuestion, type QuestionInput } from "./questions";
+import {
+  gradeAnswer,
+  gradeSubmitted,
+  normalizeAnswer,
+  parseCloze,
+  parseSubmittedAnswer,
+  summarizePrompt,
+  toPublicQuestion,
+  validateQuestion,
+  type QuestionInput,
+} from "./questions";
 
 test("normalizeAnswer ignores case, accents and punctuation", () => {
   assert.equal(normalizeAnswer("  Élève, été ! "), "eleve ete");
@@ -66,4 +76,36 @@ test("gradeAnswer: MATCHING needs every pair right", () => {
 
 test("summarizePrompt hides cloze answers", () => {
   assert.equal(summarizePrompt("CLOZE", "La {{mitochondrie}}\nproduit l'{{ATP|adénosine}}."), "La ___ produit l'___.");
+});
+
+
+
+const identity = <T,>(a: T[]) => a;
+
+test("toPublicQuestion never leaks answers", () => {
+  const cases: QuestionInput[] = [
+    { type: "MCQ", prompt: "?", data: { choices: [{ text: "SECRET_A", correct: true }, { text: "b", correct: false }] } },
+    { type: "OPEN", prompt: "?", data: { acceptedAnswers: ["SECRET_OPEN"] } },
+    { type: "CLOZE", prompt: "Le {{SECRET_CLOZE}} dort.", data: {} },
+  ];
+  for (const q of cases) {
+    const json = JSON.stringify(toPublicQuestion("id", q, identity));
+    assert.ok(!json.includes("SECRET_OPEN") && !json.includes("SECRET_CLOZE") && !json.includes("correct"), json);
+  }
+});
+
+test("gradeSubmitted: matching by chosen text, robust to shuffling", () => {
+  const q: QuestionInput = {
+    type: "MATCHING",
+    prompt: "Associez",
+    data: { pairs: [{ left: "H", right: "Hydrogène" }, { left: "O", right: "Oxygène" }] },
+  };
+  assert.equal(gradeSubmitted(q, { type: "MATCHING", chosen: ["Hydrogène", "Oxygène"] }), true);
+  assert.equal(gradeSubmitted(q, { type: "MATCHING", chosen: ["Oxygène", "Hydrogène"] }), false);
+});
+
+test("parseSubmittedAnswer rejects malformed payloads", () => {
+  assert.equal(parseSubmittedAnswer({ type: "MCQ", selected: "0" }), null);
+  assert.equal(parseSubmittedAnswer({ type: "NOPE" }), null);
+  assert.deepEqual(parseSubmittedAnswer({ type: "OPEN", text: "x" }), { type: "OPEN", text: "x" });
 });

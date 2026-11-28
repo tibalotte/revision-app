@@ -5,7 +5,8 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
-import { destroySession, hashPassword, requireUser, verifyPassword } from "@/lib/auth";
+import { destroySession, getCurrentUser, hashPassword, homeFor, requireUser, verifyPassword } from "@/lib/auth";
+import { POLICY_VERSION } from "@/lib/privacy";
 import type { FormState } from "./auth";
 
 const profileSchema = z.object({
@@ -47,7 +48,9 @@ export async function changePassword(_prev: FormState, formData: FormData): Prom
 }
 
 export async function deleteAccount(_prev: FormState, formData: FormData): Promise<FormState> {
-  const user = await requireUser();
+  // Not requireUser(): someone who refuses an updated policy must still be able to delete their account.
+  const user = await getCurrentUser();
+  if (!user) redirect("/connexion");
   const row = await db.user.findUniqueOrThrow({ where: { id: user.id } });
   if (!(await verifyPassword(String(formData.get("password") ?? ""), row.passwordHash))) {
     return { error: "Mot de passe incorrect." };
@@ -56,4 +59,15 @@ export async function deleteAccount(_prev: FormState, formData: FormData): Promi
   // Les sessions, classes créées et inscriptions sont supprimées en cascade.
   await db.user.delete({ where: { id: user.id } });
   redirect("/?compte=supprime");
+}
+
+/** Records consent to the current privacy policy version. */
+export async function acceptPolicy() {
+  const user = await getCurrentUser();
+  if (!user) redirect("/connexion");
+  await db.user.update({
+    where: { id: user.id },
+    data: { privacyConsentAt: new Date(), privacyPolicyVersion: POLICY_VERSION },
+  });
+  redirect(homeFor(user.role));
 }

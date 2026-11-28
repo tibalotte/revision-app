@@ -7,12 +7,28 @@ import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { validateQuestion } from "@/lib/questions";
+import { parseDateInput } from "@/lib/format";
 import type { FormState } from "./auth";
 
 const deckSchema = z.object({
   title: z.string().trim().min(2, "Le titre doit contenir au moins 2 caractères.").max(150),
   description: z.string().trim().max(1000).optional(),
+  anchorThreshold: z.coerce
+    .number({ message: "Seuil d'ancrage invalide." })
+    .int()
+    .min(1, "Le seuil d'ancrage doit être entre 1 et 10.")
+    .max(10, "Le seuil d'ancrage doit être entre 1 et 10."),
+  dueDate: z.string().optional(),
 });
+
+function deckFields(data: z.infer<typeof deckSchema>) {
+  return {
+    title: data.title,
+    description: data.description || null,
+    anchorThreshold: data.anchorThreshold,
+    dueDate: data.dueDate ? parseDateInput(data.dueDate) : null,
+  };
+}
 
 async function ownedDeck(deckId: string) {
   const teacher = await requireUser("TEACHER");
@@ -27,9 +43,7 @@ export async function createDeck(_prev: FormState, formData: FormData): Promise<
   const teacher = await requireUser("TEACHER");
   const parsed = deckSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
-  const deck = await db.deck.create({
-    data: { title: parsed.data.title, description: parsed.data.description || null, teacherId: teacher.id },
-  });
+  const deck = await db.deck.create({ data: { ...deckFields(parsed.data), teacherId: teacher.id } });
   redirect(deckPath(deck.id));
 }
 
@@ -37,10 +51,7 @@ export async function updateDeck(deckId: string, _prev: FormState, formData: For
   const deck = await ownedDeck(deckId);
   const parsed = deckSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
-  await db.deck.update({
-    where: { id: deck.id },
-    data: { title: parsed.data.title, description: parsed.data.description || null },
-  });
+  await db.deck.update({ where: { id: deck.id }, data: deckFields(parsed.data) });
   revalidatePath(deckPath(deck.id));
   return { values: { ok: "Parcours enregistré." } };
 }

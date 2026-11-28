@@ -30,7 +30,10 @@ export default function PrivacyPolicyPage() {
         <li>votre mot de passe, conservé uniquement sous forme chiffrée (hachée) : personne ne peut le lire ;</li>
         <li>votre rôle (enseignant ou élève) et les classes que vous créez ou rejoignez ;</li>
         <li>la date de votre consentement à cette politique et, pour les élèves, votre attestation d&apos;avoir 14 ans ou plus ;</li>
-        <li>à venir : vos réponses aux questions de révision, pour adapter les révisions et afficher votre progression.</li>
+        <li>
+          pour les élèves : le résultat de chaque réponse de révision (juste ou faux, et la date) ainsi que
+          l&apos;état de mémorisation calculé pour chaque question. Le texte que vous tapez n&apos;est pas conservé.
+        </li>
       </ul>
       <p>
         Nous ne recueillons ni adresse IP, ni données de localisation, ni témoins (cookies) publicitaires ou de mesure
@@ -43,12 +46,22 @@ export default function PrivacyPolicyPage() {
         <li>permettre à un enseignant de gérer sa classe et à un élève de la rejoindre ;</li>
         <li>proposer des révisions adaptées et un suivi de progression.</li>
       </ul>
+      <h2>Révision adaptative</h2>
+      <p>
+        Pour planifier vos révisions, Ancrage utilise un algorithme de répétition espacée (FSRS) : à partir de vos
+        résultats, il estime quand vous risquez d&apos;oublier chaque question et vous la repropose à ce moment-là.
+        Ce calcul sert uniquement à organiser vos révisions et à afficher votre progression. Il ne produit ni note ni
+        décision à votre sujet, et n&apos;est pas utilisé à d&apos;autres fins.
+      </p>
       <p>Vos renseignements ne sont jamais vendus ni utilisés à des fins publicitaires.</p>
 
       <h2>Qui peut les consulter ?</h2>
       <ul>
         <li>vous-même ;</li>
-        <li>les enseignants des classes que vous avez rejointes, qui voient votre nom (pas votre adresse courriel) ;</li>
+        <li>
+          les enseignants des classes que vous avez rejointes, qui voient votre nom (pas votre adresse courriel) et,
+          à venir, votre progression dans leurs parcours ;
+        </li>
         <li>les personnes de notre organisation qui en ont besoin pour assurer le service, dans la limite de leurs fonctions.</li>
       </ul>
 
@@ -56,6 +69,8 @@ export default function PrivacyPolicyPage() {
       <p>
         Les données sont hébergées : {hostingLocation}. Elles sont conservées tant que votre compte est actif.
         Lorsque vous supprimez votre compte, vos renseignements et vos inscriptions sont effacés définitivement.
+        Lorsqu&apos;un élève quitte une classe (ou en est retiré), ses résultats de révision pour les parcours de
+        cette classe sont supprimés.
         Les sessions de connexion expirent après 30 jours et sont alors supprimées.
       </p>
 

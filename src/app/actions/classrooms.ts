@@ -7,6 +7,7 @@ import { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { generateInviteCode, normalizeInviteCode } from "@/lib/invite";
+import { purgeInaccessibleReviews } from "@/lib/review-service";
 import type { FormState } from "./auth";
 
 /** Retries on the rare unique-constraint clash of a freshly generated invite code. */
@@ -62,12 +63,15 @@ export async function regenerateInviteCode(classroomId: string) {
 export async function removeStudent(classroomId: string, studentId: string) {
   const classroom = await ownedClassroom(classroomId);
   await db.enrollment.deleteMany({ where: { classroomId: classroom.id, studentId } });
+  await purgeInaccessibleReviews([studentId]);
   revalidatePath(`/enseignant/classes/${classroom.id}`);
 }
 
 export async function deleteClassroom(classroomId: string) {
   const classroom = await ownedClassroom(classroomId);
+  const students = await db.enrollment.findMany({ where: { classroomId: classroom.id }, select: { studentId: true } });
   await db.classroom.delete({ where: { id: classroom.id } });
+  await purgeInaccessibleReviews(students.map((s) => s.studentId));
   redirect("/enseignant");
 }
 
@@ -91,5 +95,6 @@ export async function joinClassroom(_prev: FormState, formData: FormData): Promi
 export async function leaveClassroom(classroomId: string) {
   const student = await requireUser("STUDENT");
   await db.enrollment.deleteMany({ where: { classroomId, studentId: student.id } });
+  await purgeInaccessibleReviews([student.id]);
   revalidatePath("/eleve");
 }

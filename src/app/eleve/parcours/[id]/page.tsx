@@ -1,28 +1,42 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth";
-import { db } from "@/lib/db";
-import { toPlayerQuestions } from "@/lib/player";
-import { PracticePlayer } from "@/components/questions/practice-player";
+import { toPublicQuestion } from "@/lib/questions";
+import { asInput, computeProgress, loadDeckForStudent, pickNext, shuffle } from "@/lib/review-service";
+import { ReviewSession } from "@/components/questions/review-session";
 
 export const metadata = { title: "Révision · Ancrage" };
 
 export default async function StudentDeckPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const student = await requireUser("STUDENT");
-  // Accessible only through a classroom the student belongs to.
-  const deck = await db.deck.findFirst({
-    where: { id, assignments: { some: { classroom: { enrollments: { some: { studentId: student.id } } } } } },
-    include: { questions: { orderBy: { position: "asc" } } },
-  });
-  if (!deck) notFound();
+  const loaded = await loadDeckForStudent(student.id, id);
+  if (!loaded) notFound();
+  const { deck, cards } = loaded;
+  const now = new Date();
+  const first = pickNext(deck.questions, cards, now, null, false);
 
   return (
     <div className="mx-auto max-w-2xl space-y-4">
-      <Link href="/eleve" className="text-sm text-brand-600 hover:underline">← Mes classes</Link>
+      <Link href="/eleve" className="text-sm text-brand-600 hover:underline">← Mes révisions</Link>
       <h1 className="text-2xl font-bold">{deck.title}</h1>
       {deck.description && <p className="text-slate-600">{deck.description}</p>}
-      <PracticePlayer questions={toPlayerQuestions(deck.questions)} />
+      {deck.questions.length === 0 ? (
+        <p className="card text-slate-600">Ce parcours ne contient pas encore de questions.</p>
+      ) : (
+        <ReviewSession
+          deckId={deck.id}
+          initial={{
+            question: first ? toPublicQuestion(first.id, asInput(first), shuffle) : null,
+            progress: computeProgress(deck, cards, now),
+          }}
+        />
+      )}
+      <p className="text-xs text-slate-500">
+        Vos résultats (juste ou faux, et la date) sont enregistrés pour planifier vos révisions et sont visibles par
+        votre enseignant. Le texte de vos réponses n&apos;est pas conservé.{" "}
+        <Link href="/confidentialite" className="underline">En savoir plus</Link>
+      </p>
     </div>
   );
 }

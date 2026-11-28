@@ -13,22 +13,24 @@ enum Role {
 }
 
 model User {
-  id           String       @id @default(cuid())
-  email        String       @unique
-  name         String
-  passwordHash String
-  role         Role
-  createdAt    DateTime     @default(now())
-  updatedAt    DateTime     @updatedAt
+  id                   String       @id @default(cuid())
+  email                String       @unique
+  name                 String
+  passwordHash         String
+  role                 Role
+  createdAt            DateTime     @default(now())
+  updatedAt            DateTime     @updatedAt
   /// Loi 25 : preuve du consentement (date et version de la politique acceptée).
   privacyConsentAt     DateTime
   privacyPolicyVersion String
   /// Élèves : attestation d'avoir 14 ans ou plus au moment de l'inscription.
   ageConfirmedAt       DateTime?
-  sessions     Session[]
-  classrooms   Classroom[]  @relation("TeacherClassrooms")
-  decks        Deck[]
-  enrollments  Enrollment[]
+  sessions             Session[]
+  classrooms           Classroom[]  @relation("TeacherClassrooms")
+  decks                Deck[]
+  enrollments          Enrollment[]
+  reviewCards          ReviewCard[]
+  reviewLogs           ReviewLog[]
 }
 
 model Session {
@@ -43,13 +45,13 @@ model Session {
 }
 
 model Classroom {
-  id          String       @id @default(cuid())
+  id          String           @id @default(cuid())
   name        String
   description String?
-  inviteCode  String       @unique
+  inviteCode  String           @unique
   teacherId   String
-  teacher     User         @relation("TeacherClassrooms", fields: [teacherId], references: [id], onDelete: Cascade)
-  createdAt   DateTime     @default(now())
+  teacher     User             @relation("TeacherClassrooms", fields: [teacherId], references: [id], onDelete: Cascade)
+  createdAt   DateTime         @default(now())
   enrollments Enrollment[]
   assignments DeckAssignment[]
 
@@ -78,15 +80,19 @@ enum QuestionType {
 
 /// Parcours de révision créé par un enseignant.
 model Deck {
-  id          String           @id @default(cuid())
-  title       String
-  description String?
-  teacherId   String
-  teacher     User             @relation(fields: [teacherId], references: [id], onDelete: Cascade)
-  createdAt   DateTime         @default(now())
-  updatedAt   DateTime         @updatedAt
-  questions   Question[]
-  assignments DeckAssignment[]
+  id              String           @id @default(cuid())
+  title           String
+  description     String?
+  /// Nombre de bonnes réponses consécutives pour qu'une question soit « ancrée ».
+  anchorThreshold Int              @default(3)
+  /// Échéance facultative (examen) : les révisions sont planifiées pour tomber avant.
+  dueDate         DateTime?
+  teacherId       String
+  teacher         User             @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  questions       Question[]
+  assignments     DeckAssignment[]
 
   @@index([teacherId])
 }
@@ -103,6 +109,8 @@ model Question {
   explanation String?
   createdAt   DateTime     @default(now())
   updatedAt   DateTime     @updatedAt
+  reviewCards ReviewCard[]
+  reviewLogs  ReviewLog[]
 
   @@index([deckId, position])
 }
@@ -118,4 +126,44 @@ model DeckAssignment {
 
   @@unique([deckId, classroomId])
   @@index([classroomId])
+}
+
+/// État de mémorisation FSRS d'une question pour un élève.
+model ReviewCard {
+  id            String    @id @default(cuid())
+  studentId     String
+  student       User      @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  questionId    String
+  question      Question  @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  due           DateTime
+  stability     Float
+  difficulty    Float
+  elapsedDays   Int
+  scheduledDays Int
+  learningSteps Int
+  reps          Int
+  lapses        Int
+  /// ts-fsrs State : 0 nouveau, 1 apprentissage, 2 révision, 3 réapprentissage.
+  state         Int
+  lastReview    DateTime?
+  /// Bonnes réponses consécutives (comparé au seuil d'ancrage du parcours).
+  streak        Int       @default(0)
+
+  @@unique([studentId, questionId])
+  @@index([studentId, due])
+}
+
+/// Historique minimal des réponses : juste/faux et date. La réponse saisie n'est pas conservée (minimisation, Loi 25).
+model ReviewLog {
+  id         String   @id @default(cuid())
+  studentId  String
+  student    User     @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  questionId String
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  correct    Boolean
+  rating     Int
+  reviewedAt DateTime @default(now())
+
+  @@index([studentId, reviewedAt])
+  @@index([questionId])
 }

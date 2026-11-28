@@ -5,11 +5,12 @@ import { redirect } from "next/navigation";
 import bcrypt from "bcryptjs";
 import type { Role, User } from "@prisma/client";
 import { db } from "@/lib/db";
+import { POLICY_VERSION } from "@/lib/privacy";
 
 const SESSION_COOKIE = "session";
 const SESSION_DAYS = 30;
 
-export type CurrentUser = Pick<User, "id" | "email" | "name" | "role">;
+export type CurrentUser = Pick<User, "id" | "email" | "name" | "role" | "privacyPolicyVersion">;
 
 function hashToken(token: string) {
   return createHash("sha256").update(token).digest("hex");
@@ -54,16 +55,20 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
   if (!token) return null;
   const session = await db.session.findUnique({
     where: { tokenHash: hashToken(token) },
-    include: { user: { select: { id: true, email: true, name: true, role: true } } },
+    include: { user: { select: { id: true, email: true, name: true, role: true, privacyPolicyVersion: true } } },
   });
   if (!session || session.expiresAt < new Date()) return null;
   return session.user;
 }
 
-/** Redirects to the login page if nobody is signed in, or home if the role does not match. */
+/**
+ * Redirects to the login page if nobody is signed in, to the consent page if the privacy policy changed
+ * since the user accepted it (Loi 25), or home if the role does not match.
+ */
 export async function requireUser(role?: Role): Promise<CurrentUser> {
   const user = await getCurrentUser();
   if (!user) redirect("/connexion");
+  if (user.privacyPolicyVersion !== POLICY_VERSION) redirect("/consentement");
   if (role && user.role !== role) redirect(homeFor(user.role));
   return user;
 }

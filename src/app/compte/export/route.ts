@@ -21,6 +21,22 @@ export async function GET() {
       classrooms: { select: { name: true, description: true, inviteCode: true, createdAt: true } },
       enrollments: { select: { joinedAt: true, classroom: { select: { name: true } } } },
       decks: { select: { title: true, description: true, createdAt: true, _count: { select: { questions: true } } } },
+      reviewCards: {
+        select: {
+          due: true,
+          streak: true,
+          reps: true,
+          lapses: true,
+          stability: true,
+          difficulty: true,
+          lastReview: true,
+          question: { select: { prompt: true, deck: { select: { title: true } } } },
+        },
+      },
+      reviewLogs: {
+        orderBy: { reviewedAt: "asc" },
+        select: { reviewedAt: true, correct: true, question: { select: { prompt: true } } },
+      },
     },
   });
 
