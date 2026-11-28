@@ -1,0 +1,53 @@
+# Conformité à la Loi 25 (Québec)
+
+Ce document fait le point sur ce que l'application fait déjà pour respecter la Loi 25 (*Loi modernisant des
+dispositions législatives en matière de protection des renseignements personnels*), et sur ce que
+l'organisation qui exploite la plateforme doit encore faire.
+
+> Ce document n'est pas un avis juridique. Faites valider la politique et les processus par une personne
+> qualifiée avant la mise en production, en particulier si la plateforme accueille des élèves mineurs.
+
+## Ce que l'application fait déjà
+
+| Obligation | Mise en œuvre | Où |
+|---|---|---|
+| Consentement manifeste, libre et éclairé | Case non cochée par défaut à l'inscription ; date et version de la politique enregistrées | `src/app/actions/auth.ts`, `User.privacyConsentAt`, `User.privacyPolicyVersion` |
+| Mineurs de moins de 14 ans | Un élève doit attester avoir 14 ans ou plus ; sinon, l'inscription autonome est refusée | `src/app/actions/auth.ts`, `User.ageConfirmedAt` |
+| Politique de confidentialité en termes simples | Page publique, liée dans le pied de page et le formulaire d'inscription | `src/app/confidentialite/page.tsx` |
+| Responsable de la protection des renseignements personnels | Nom, titre et courriel affichés dans la politique (à configurer) | `src/lib/privacy.ts`, variables `PRIVACY_OFFICER_*` |
+| Droit d'accès et portabilité | Export JSON de toutes les données du compte | `src/app/compte/export/route.ts` |
+| Droit de rectification | Modification du nom et du courriel | `src/app/compte/` |
+| Retrait du consentement / suppression | Suppression définitive du compte (cascade sur sessions, classes, inscriptions) | `src/app/actions/account.ts` |
+| Minimisation | Seulement nom, courriel, mot de passe haché, rôle. Ni IP, ni géolocalisation, ni témoins de mesure d'audience | `prisma/schema.prisma` |
+| Confidentialité par défaut | L'enseignant voit le nom des élèves, pas leur courriel | `src/app/enseignant/classes/[id]/page.tsx` |
+| Durée de conservation limitée | Sessions de 30 jours, purgées à expiration | `src/lib/auth.ts` |
+| Sécurité | Mots de passe hachés (bcrypt) ; jeton de session aléatoire stocké haché ; témoin `httpOnly`, `SameSite=Lax`, `Secure` en production | `src/lib/auth.ts` |
+
+## À faire par l'organisation (hors code)
+
+- [ ] **Désigner** la personne responsable de la protection des renseignements personnels (par défaut, la
+      personne ayant la plus haute autorité) et **publier** son titre et ses coordonnées : renseigner
+      `PRIVACY_OFFICER_NAME`, `PRIVACY_OFFICER_TITLE`, `PRIVACY_OFFICER_EMAIL`, `ORGANIZATION_NAME`.
+- [ ] **Choisir l'hébergement** et renseigner `HOSTING_LOCATION`. Si les données sont hébergées hors Québec,
+      réaliser d'abord une **évaluation des facteurs relatifs à la vie privée (EFVP)** et conclure une entente écrite
+      avec l'hébergeur.
+- [ ] Réaliser une **EFVP** pour le projet lui-même (système d'information traitant des renseignements personnels).
+- [ ] Adopter des **politiques et pratiques de gouvernance** (rôles, conservation et destruction, traitement des
+      plaintes) et les publier sur le site.
+- [ ] Tenir un **registre des incidents de confidentialité** et une procédure de déclaration à la Commission
+      d'accès à l'information et aux personnes concernées en cas de risque de préjudice sérieux.
+- [ ] Fixer une **durée de conservation des comptes inactifs** et l'appliquer (tâche planifiée à ajouter).
+- [ ] Faire valider la politique de confidentialité par un juriste.
+
+## À prévoir dans les prochaines étapes
+
+- **Comptes des moins de 14 ans** : création par l'enseignant ou l'établissement, avec consentement parental
+  documenté (nom du parent ou tuteur, date, moyen).
+- **Révision adaptative (étape 3)** : l'analyse des réponses pour adapter les révisions peut s'apparenter à du
+  *profilage*. Il faudra en informer clairement l'élève (déjà annoncé dans la politique), limiter l'usage à la
+  révision, et ne jamais en tirer de décision automatisée à son sujet (note, sanction) sans intervention humaine.
+- **Génération par IA (étape 5)** : ne pas envoyer de renseignements personnels au fournisseur d'IA (seulement le
+  contenu de cours) ; le fournisseur étant hors Québec, l'inclure dans l'EFVP.
+- **Export côté enseignant** : un export Excel des résultats est une communication de renseignements personnels :
+  limiter les colonnes au nécessaire.
+- **Journal d'accès** : tracer les consultations de données d'élèves par le personnel de la plateforme.

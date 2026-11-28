@@ -1,0 +1,18 @@
+/**
+ * Loi 25 (Québec) — paramètres de la politique de confidentialité.
+ * Incrémenter POLICY_VERSION à chaque changement important de la politique :
+ * les consentements enregistrés indiquent quelle version a été acceptée.
+ */
+export const POLICY_VERSION = "2026-11-28";
+
+/** Coordonnées de la personne responsable de la protection des renseignements personnels (à publier). */
+export const privacyOfficer = {
+  name: process.env.PRIVACY_OFFICER_NAME || "[Nom de la personne responsable — à compléter]",
+  title: process.env.PRIVACY_OFFICER_TITLE || "Responsable de la protection des renseignements personnels",
+  email: process.env.PRIVACY_OFFICER_EMAIL || "[adresse courriel — à compléter]",
+};
+
+export const organizationName = process.env.ORGANIZATION_NAME || "[Nom de l'organisation — à compléter]";
+export const hostingLocation = process.env.HOSTING_LOCATION || "[Lieu d'hébergement des données — à compléter]";
+
+export const MIN_SELF_SIGNUP_AGE = 14;

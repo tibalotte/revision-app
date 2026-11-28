@@ -1,0 +1,40 @@
+# Ancrage
+
+Plateforme de révision pour enseignants et élèves : l'enseignant crée des parcours de questions, l'élève les
+travaille à son rythme, et la répétition espacée fait revenir les notions mal maîtrisées au bon moment.
+
+Conçue pour respecter la Loi 25 (Québec) : voir [`docs/loi-25.md`](docs/loi-25.md).
+
+## Avancement
+
+- [x] **Étape 1 — Base** : comptes (enseignant / élève), connexion, classes, codes d'invitation, page « Mon compte »
+      (modification, export, suppression), politique de confidentialité.
+- [ ] **Étape 2 — Contenus** : parcours de questions (QCM, flashcards, questions ouvertes, textes à trous, associations).
+- [ ] **Étape 3 — Révision** : répétition espacée, seuil d'ancrage, échéance, planning personnel.
+- [ ] **Étape 4 — Suivi** : tableau de bord enseignant, progression élève, mode examen.
+- [ ] **Étape 5 — IA et exports** : génération de questions depuis un cours, export Excel.
+
+## Technologies
+
+Next.js 15 (App Router, Server Actions) · TypeScript · PostgreSQL · Prisma 6 · Tailwind CSS 4.
+L'authentification est faite maison : mots de passe hachés avec bcrypt, sessions stockées en base.
+
+## Démarrer en local
+
+Prérequis : Node.js 20+ et PostgreSQL.
+
+```bash
+cp .env.example .env        # puis ajustez DATABASE_URL
+npm install
+npx prisma migrate dev      # crée les tables
+npm run dev                 # http://localhost:3000
+```
+
+### Variables d'environnement
+
+| Variable | Rôle |
+|---|---|
+| `DATABASE_URL` | Connexion PostgreSQL |
+| `ORGANIZATION_NAME` | Nom de l'organisation qui exploite la plateforme (politique de confidentialité) |
+| `PRIVACY_OFFICER_NAME`, `PRIVACY_OFFICER_TITLE`, `PRIVACY_OFFICER_EMAIL` | Responsable de la protection des renseignements personnels (Loi 25) |
+| `HOSTING_LOCATION` | Lieu d'hébergement des données, affiché dans la politique |
