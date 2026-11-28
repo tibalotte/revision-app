@@ -9,7 +9,9 @@ Conçue pour respecter la Loi 25 (Québec) : voir [`docs/loi-25.md`](docs/loi-25
 
 - [x] **Étape 1 — Base** : comptes (enseignant / élève), connexion, classes, codes d'invitation, page « Mon compte »
       (modification, export, suppression), politique de confidentialité.
-- [ ] **Étape 2 — Contenus** : parcours de questions (QCM, flashcards, questions ouvertes, textes à trous, associations).
+- [x] **Étape 2 — Contenus** : parcours de questions (QCM, flashcards, questions ouvertes, textes à trous,
+      associations), éditeur, réordonnancement, attribution aux classes, aperçu enseignant, entraînement libre
+      élève (rien n'est encore enregistré).
 - [ ] **Étape 3 — Révision** : répétition espacée, seuil d'ancrage, échéance, planning personnel.
 - [ ] **Étape 4 — Suivi** : tableau de bord enseignant, progression élève, mode examen.
 - [ ] **Étape 5 — IA et exports** : génération de questions depuis un cours, export Excel.
@@ -28,6 +30,7 @@ cp .env.example .env        # puis ajustez DATABASE_URL
 npm install
 npx prisma migrate dev      # crée les tables
 npm run dev                 # http://localhost:3000
+npm test                    # tests unitaires (logique des questions)
 ```
 
 ### Variables d'environnement

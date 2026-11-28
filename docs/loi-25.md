@@ -20,6 +20,8 @@ l'organisation qui exploite la plateforme doit encore faire.
 | Retrait du consentement / suppression | Suppression définitive du compte (cascade sur sessions, classes, inscriptions) | `src/app/actions/account.ts` |
 | Minimisation | Seulement nom, courriel, mot de passe haché, rôle. Ni IP, ni géolocalisation, ni témoins de mesure d'audience | `prisma/schema.prisma` |
 | Confidentialité par défaut | L'enseignant voit le nom des élèves, pas leur courriel | `src/app/enseignant/classes/[id]/page.tsx` |
+| Pas de collecte superflue pendant l'entraînement | Les réponses de l'entraînement libre (étape 2) restent dans le navigateur ; rien n'est envoyé ni enregistré | `src/components/questions/practice-player.tsx` |
+| Cloisonnement | Un élève n'accède à un parcours que s'il est inscrit à une classe à laquelle il est attribué ; un enseignant ne voit que ses propres parcours et classes | `src/app/eleve/parcours/[id]/page.tsx`, `src/app/actions/decks.ts` |
 | Durée de conservation limitée | Sessions de 30 jours, purgées à expiration | `src/lib/auth.ts` |
 | Sécurité | Mots de passe hachés (bcrypt) ; jeton de session aléatoire stocké haché ; témoin `httpOnly`, `SameSite=Lax`, `Secure` en production | `src/lib/auth.ts` |
 

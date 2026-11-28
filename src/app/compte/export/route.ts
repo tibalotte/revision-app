@@ -20,6 +20,7 @@ export async function GET() {
       ageConfirmedAt: true,
       classrooms: { select: { name: true, description: true, inviteCode: true, createdAt: true } },
       enrollments: { select: { joinedAt: true, classroom: { select: { name: true } } } },
+      decks: { select: { title: true, description: true, createdAt: true, _count: { select: { questions: true } } } },
     },
   });
 

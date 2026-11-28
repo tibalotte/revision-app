@@ -27,6 +27,7 @@ model User {
   ageConfirmedAt       DateTime?
   sessions     Session[]
   classrooms   Classroom[]  @relation("TeacherClassrooms")
+  decks        Deck[]
   enrollments  Enrollment[]
 }
 
@@ -50,6 +51,7 @@ model Classroom {
   teacher     User         @relation("TeacherClassrooms", fields: [teacherId], references: [id], onDelete: Cascade)
   createdAt   DateTime     @default(now())
   enrollments Enrollment[]
+  assignments DeckAssignment[]
 
   @@index([teacherId])
 }
@@ -63,5 +65,57 @@ model Enrollment {
   joinedAt    DateTime  @default(now())
 
   @@unique([studentId, classroomId])
+  @@index([classroomId])
+}
+
+enum QuestionType {
+  MCQ
+  FLASHCARD
+  OPEN
+  CLOZE
+  MATCHING
+}
+
+/// Parcours de révision créé par un enseignant.
+model Deck {
+  id          String           @id @default(cuid())
+  title       String
+  description String?
+  teacherId   String
+  teacher     User             @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  questions   Question[]
+  assignments DeckAssignment[]
+
+  @@index([teacherId])
+}
+
+model Question {
+  id          String       @id @default(cuid())
+  deckId      String
+  deck        Deck         @relation(fields: [deckId], references: [id], onDelete: Cascade)
+  position    Int
+  type        QuestionType
+  prompt      String
+  /// Contenu propre au type (choix, réponses acceptées, paires…), validé par src/lib/questions.ts.
+  data        Json
+  explanation String?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@index([deckId, position])
+}
+
+/// Parcours attribué à une classe.
+model DeckAssignment {
+  id          String    @id @default(cuid())
+  deckId      String
+  deck        Deck      @relation(fields: [deckId], references: [id], onDelete: Cascade)
+  classroomId String
+  classroom   Classroom @relation(fields: [classroomId], references: [id], onDelete: Cascade)
+  createdAt   DateTime  @default(now())
+
+  @@unique([deckId, classroomId])
   @@index([classroomId])
 }

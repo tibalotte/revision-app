@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -15,6 +16,7 @@ export default async function ClassroomPage({ params }: { params: Promise<{ id: 
         orderBy: { joinedAt: "asc" },
         include: { student: { select: { id: true, name: true } } },
       },
+      assignments: { include: { deck: { select: { id: true, title: true } } } },
     },
   });
   if (!classroom) notFound();
@@ -34,6 +36,24 @@ export default async function ClassroomPage({ params }: { params: Promise<{ id: 
         <form action={regenerateInviteCode.bind(null, classroom.id)}>
           <SubmitButton className="btn-secondary" pendingText="…">Générer un nouveau code</SubmitButton>
         </form>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-lg font-semibold">Parcours attribués ({classroom.assignments.length})</h2>
+        {classroom.assignments.length === 0 ? (
+          <p className="card text-slate-600">
+            Aucun parcours. Attribuez-en un depuis la page{" "}
+            <Link href="/enseignant/parcours" className="text-brand-600 underline">Parcours</Link>.
+          </p>
+        ) : (
+          <ul className="card divide-y divide-slate-100 p-0">
+            {classroom.assignments.map(({ deck }) => (
+              <li key={deck.id}>
+                <Link href={`/enseignant/parcours/${deck.id}`} className="block px-5 py-3 hover:bg-slate-50">{deck.title}</Link>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
       <section className="space-y-3">
