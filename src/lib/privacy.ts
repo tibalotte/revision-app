@@ -3,7 +3,14 @@
  * Incrémenter POLICY_VERSION à chaque changement important de la politique :
  * les consentements enregistrés indiquent quelle version a été acceptée.
  */
-export const POLICY_VERSION = "2026-11-28.2";
+export const POLICY_VERSION = "2026-11-28.3";
+
+/** Changes shown to users who accepted an earlier version (newest first). Keep it short and concrete. */
+export const POLICY_CHANGES = [
+  "Génération de questions par IA (enseignants) : le texte de cours collé par l'enseignant est envoyé à Anthropic, aux États-Unis. Aucune donnée d'élève n'est envoyée.",
+  "Export Excel du suivi d'une classe pour l'enseignant (noms et indicateurs de progression, sans courriel).",
+  "Révision adaptative : vos résultats (juste ou faux, et la date) sont enregistrés pour planifier vos révisions. Le texte de vos réponses n'est pas conservé.",
+];
 
 /** Coordonnées de la personne responsable de la protection des renseignements personnels (à publier). */
 export const privacyOfficer = {

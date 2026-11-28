@@ -13,24 +13,25 @@ enum Role {
 }
 
 model User {
-  id                   String       @id @default(cuid())
-  email                String       @unique
+  id                   String         @id @default(cuid())
+  email                String         @unique
   name                 String
   passwordHash         String
   role                 Role
-  createdAt            DateTime     @default(now())
-  updatedAt            DateTime     @updatedAt
+  createdAt            DateTime       @default(now())
+  updatedAt            DateTime       @updatedAt
   /// Loi 25 : preuve du consentement (date et version de la politique acceptée).
   privacyConsentAt     DateTime
   privacyPolicyVersion String
   /// Élèves : attestation d'avoir 14 ans ou plus au moment de l'inscription.
   ageConfirmedAt       DateTime?
   sessions             Session[]
-  classrooms           Classroom[]  @relation("TeacherClassrooms")
+  classrooms           Classroom[]    @relation("TeacherClassrooms")
   decks                Deck[]
   enrollments          Enrollment[]
   reviewCards          ReviewCard[]
   reviewLogs           ReviewLog[]
+  aiGenerations        AiGeneration[]
 }
 
 model Session {
@@ -166,4 +167,15 @@ model ReviewLog {
 
   @@index([studentId, reviewedAt])
   @@index([questionId])
+}
+
+/// Journal des générations IA : sert à limiter le nombre d'appels par jour (coût). Le contenu du cours n'est pas conservé.
+model AiGeneration {
+  id            String   @id @default(cuid())
+  teacherId     String
+  teacher       User     @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  questionCount Int
+  createdAt     DateTime @default(now())
+
+  @@index([teacherId, createdAt])
 }

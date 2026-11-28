@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth";
-import { db } from "@/lib/db";
-import { computeDeckStats, hardestQuestions, percent } from "@/lib/stats";
+import { loadDeckDashboard } from "@/lib/dashboard";
+import { hardestQuestions, percent } from "@/lib/stats";
 import { summarizePrompt, TYPE_LABELS } from "@/lib/questions";
 import { formatFromNow } from "@/lib/format";
 
@@ -38,26 +38,26 @@ export default async function DeckDashboardPage({
 }) {
   const [{ id }, { classe }] = await Promise.all([params, searchParams]);
   const teacher = await requireUser("TEACHER");
-  const deck = await db.deck.findFirst({
-    where: { id, teacherId: teacher.id },
-    include: {
-      questions: { orderBy: { position: "asc" } },
-      assignments: { include: { classroom: { select: { id: true, name: true } } }, orderBy: { createdAt: "asc" } },
-    },
-  });
-  if (!deck) notFound();
-
-  const classrooms = deck.assignments.map((a) => a.classroom);
-  const selected = classrooms.find((c) => c.id === classe) ?? classrooms[0];
+  const loaded = await loadDeckDashboard(teacher.id, id, classe);
+  if (!loaded) notFound();
+  const { deck, classrooms, selected, stats } = loaded;
+  const now = new Date();
 
   const header = (
-    <div className="space-y-1">
-      <Link href={`/enseignant/parcours/${deck.id}`} className="text-sm text-brand-600 hover:underline">← {deck.title}</Link>
-      <h1 className="text-2xl font-bold">Suivi : {deck.title}</h1>
+    <div className="flex flex-wrap items-end justify-between gap-3">
+      <div className="space-y-1">
+        <Link href={`/enseignant/parcours/${deck.id}`} className="text-sm text-brand-600 hover:underline">← {deck.title}</Link>
+        <h1 className="text-2xl font-bold">Suivi : {deck.title}</h1>
+      </div>
+      {selected && (
+        <a href={`/enseignant/parcours/${deck.id}/suivi/export?classe=${selected.id}`} className="btn-secondary">
+          Exporter (Excel)
+        </a>
+      )}
     </div>
   );
 
-  if (!selected) {
+  if (!selected || !stats) {
     return (
       <div className="space-y-6">
         {header}
@@ -66,40 +66,6 @@ export default async function DeckDashboardPage({
     );
   }
 
-  const enrollments = await db.enrollment.findMany({
-    where: { classroomId: selected.id },
-    include: { student: { select: { id: true, name: true } } },
-  });
-  const studentIds = enrollments.map((e) => e.student.id);
-  const questionIds = deck.questions.map((q) => q.id);
-  const [groups, cards] = await Promise.all([
-    db.reviewLog.groupBy({
-      by: ["studentId", "questionId", "correct"],
-      where: { studentId: { in: studentIds }, questionId: { in: questionIds } },
-      _count: { _all: true },
-      _max: { reviewedAt: true },
-    }),
-    db.reviewCard.findMany({
-      where: { studentId: { in: studentIds }, questionId: { in: questionIds } },
-      select: { studentId: true, questionId: true, streak: true },
-    }),
-  ]);
-
-  const now = new Date();
-  const stats = computeDeckStats({
-    students: enrollments.map((e) => e.student),
-    questions: deck.questions,
-    attempts: groups.map((g) => ({
-      studentId: g.studentId,
-      questionId: g.questionId,
-      correct: g.correct,
-      count: g._count._all,
-      last: g._max.reviewedAt!,
-    })),
-    cards,
-    threshold: deck.anchorThreshold,
-    now,
-  });
   const byId = new Map(deck.questions.map((q) => [q.id, q]));
   const hardest = hardestQuestions(stats.questions);
   const total = deck.questions.length;

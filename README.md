@@ -18,7 +18,9 @@ Conçue pour respecter la Loi 25 (Québec) : voir [`docs/loi-25.md`](docs/loi-25
       détail par élève et par question ; questions à retravailler), page « Ma progression » de l'élève
       (série, activité sur 14 jours, avancement par parcours), mode examen (ordre aléatoire, limite de temps
       facultative, correction à la fin, rien d'enregistré).
-- [ ] **Étape 5 — IA et exports** : génération de questions depuis un cours, export Excel.
+- [x] **Étape 5 — IA et exports** : génération de questions à partir d'un extrait de cours (Claude, sortie JSON
+      structurée, validation des propositions, choix par l'enseignant, limite quotidienne), export Excel du suivi
+      d'une classe.
 
 ## Technologies
 
@@ -34,7 +36,7 @@ cp .env.example .env        # puis ajustez DATABASE_URL
 npm install
 npx prisma migrate dev      # crée les tables
 npm run dev                 # http://localhost:3000
-npm test                    # tests unitaires (questions, FSRS, planning, statistiques)
+npm test                    # tests unitaires (questions, FSRS, planning, statistiques, IA)
 ```
 
 ### Variables d'environnement
@@ -45,6 +47,8 @@ npm test                    # tests unitaires (questions, FSRS, planning, statis
 | `ORGANIZATION_NAME` | Nom de l'organisation qui exploite la plateforme (politique de confidentialité) |
 | `PRIVACY_OFFICER_NAME`, `PRIVACY_OFFICER_TITLE`, `PRIVACY_OFFICER_EMAIL` | Responsable de la protection des renseignements personnels (Loi 25) |
 | `HOSTING_LOCATION` | Lieu d'hébergement des données, affiché dans la politique |
+| `ANTHROPIC_API_KEY` | Clé de l'API Claude pour la génération de questions. Sans elle, la page de génération l'indique et le reste fonctionne. |
+| `AI_DAILY_LIMIT` | Nombre de générations par enseignant sur 24 h (défaut : 20), pour maîtriser les coûts |
 
 ## Révision adaptative : fonctionnement
 
@@ -56,3 +60,11 @@ npm test                    # tests unitaires (questions, FSRS, planning, statis
   Elle continue d'être révisée à intervalles croissants ; une erreur la « désancre ».
 - Si le parcours a une **échéance**, toute révision planifiée après cette date est ramenée la veille.
 - Séances de 20 questions au maximum.
+
+## Génération de questions par IA
+
+- Modèle : Claude Opus 5.5 (`claude-opus-5-5`), effort `medium`, sortie JSON contrainte par un schéma
+  (`src/lib/ai-questions.ts`). Si un filtre de sécurité refuse la demande, l'API la relance automatiquement sur
+  le modèle de repli recommandé (`fallbacks: "default"`).
+- Chaque proposition repasse par la même validation que l'éditeur ; les propositions invalides sont écartées.
+- Rien n'est ajouté au parcours tant que l'enseignant n'a pas choisi les questions à garder.

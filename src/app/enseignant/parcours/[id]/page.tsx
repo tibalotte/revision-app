@@ -64,7 +64,10 @@ export default async function DeckPage({ params }: { params: Promise<{ id: strin
           </ol>
         )}
         <div className="card space-y-2">
-          <p className="text-sm font-medium text-slate-700">Ajouter une question</p>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-sm font-medium text-slate-700">Ajouter une question</p>
+            <Link href={`/enseignant/parcours/${deck.id}/generer`} className="btn-primary">✨ Générer avec l&apos;IA</Link>
+          </div>
           <div className="flex flex-wrap gap-2">
             {QUESTION_TYPES.map((t) => (
               <Link key={t} href={`/enseignant/parcours/${deck.id}/questions/nouvelle?type=${t}`} className="btn-secondary">

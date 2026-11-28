@@ -86,6 +86,23 @@ export default function PrivacyPolicyPage() {
         </li>
       </ul>
 
+      <h2>Génération de questions par IA (enseignants)</h2>
+      <p>
+        Un enseignant peut demander à une IA de proposer des questions à partir d&apos;un extrait de son cours. Ce texte
+        est alors transmis à notre fournisseur Anthropic (États-Unis) uniquement pour produire les propositions ; il
+        n&apos;est pas conservé par Ancrage. <strong>Aucune donnée d&apos;élève n&apos;est envoyée.</strong> Les
+        enseignants sont invités à ne coller aucun renseignement personnel dans ce texte. Les questions proposées sont
+        relues et choisies par l&apos;enseignant avant d&apos;être ajoutées.
+      </p>
+
+      <h2>Export des résultats</h2>
+      <p>
+        Un enseignant peut exporter dans un fichier Excel les indicateurs de progression de sa classe (nom de
+        l&apos;élève, questions vues et ancrées, taux de réussite, dernière activité), sans adresse courriel ni détail des
+        réponses. Il est responsable de conserver ce fichier en sécurité et de le supprimer lorsqu&apos;il n&apos;est plus
+        utile.
+      </p>
+
       <h2>Mode examen</h2>
       <p>Les réponses données en mode examen sont corrigées puis oubliées : elles ne sont pas enregistrées.</p>
 

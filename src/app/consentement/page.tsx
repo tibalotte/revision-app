@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentUser, homeFor } from "@/lib/auth";
 import { acceptPolicy } from "@/app/actions/account";
-import { POLICY_VERSION } from "@/lib/privacy";
+import { POLICY_CHANGES, POLICY_VERSION } from "@/lib/privacy";
 import { SubmitButton } from "@/components/submit-button";
 import { DeleteAccountForm } from "./delete-account-form";
 
@@ -17,11 +17,12 @@ export default async function ConsentPage() {
     <div className="mx-auto max-w-lg space-y-4">
       <h1 className="text-2xl font-bold">Notre politique de confidentialité a changé</h1>
       <div className="card space-y-3">
-        <p>
-          Nous avons ajouté la <strong>révision adaptative</strong> : pour planifier vos révisions, Ancrage enregistre
-          désormais si chacune de vos réponses est juste ou fausse, et quand. Le texte de vos réponses n&apos;est pas
-          conservé.
-        </p>
+        <p className="font-medium">Principaux changements :</p>
+        <ul className="ml-5 list-disc space-y-1 text-sm">
+          {POLICY_CHANGES.map((c) => (
+            <li key={c}>{c}</li>
+          ))}
+        </ul>
         <p>
           Lisez la{" "}
           <Link href="/confidentialite" target="_blank" className="text-brand-600 underline">

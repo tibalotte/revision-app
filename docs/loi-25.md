@@ -27,6 +27,8 @@ l'organisation qui exploite la plateforme doit encore faire.
 | Nouveau consentement si la politique change | Un compte qui a accepté une version antérieure est redirigé vers `/consentement` : il accepte la nouvelle version ou supprime son compte | `requireUser` dans `src/lib/auth.ts`, `src/app/consentement/` |
 | Tableau de bord enseignant proportionné | L'enseignant voit des indicateurs agrégés (vues, ancrées, réussite, dernière activité) pour les élèves de ses propres classes, jamais le détail réponse par réponse ni le courriel ; rappel affiché : pas de note ni de sanction fondée uniquement sur ces indicateurs | `src/app/enseignant/parcours/[id]/suivi/page.tsx`, `src/lib/stats.ts` |
 | Mode examen sans collecte | Correction côté serveur, rien n'est enregistré, le planning FSRS n'est pas modifié | `src/app/actions/exam.ts` |
+| Génération par IA : aucune donnée d'élève transmise | Seul le texte de cours collé par l'enseignant et ses réglages sont envoyés à Anthropic ; le texte n'est pas conservé (seul le nombre de questions et la date sont journalisés, pour la limite quotidienne) ; avertissement affiché avant l'envoi ; l'enseignant relit et choisit chaque question | `src/lib/ai.ts`, `src/components/questions/ai-generator.tsx`, `AiGeneration` |
+| Export Excel proportionné | Mêmes indicateurs agrégés que le tableau de bord, sans courriel ni historique détaillé ; feuille « À propos » qui rappelle les obligations (sécurité, partage limité, suppression) ; réservé à l'enseignant propriétaire | `src/app/enseignant/parcours/[id]/suivi/export/route.ts` |
 | Durée de conservation limitée | Sessions de 30 jours, purgées à expiration | `src/lib/auth.ts` |
 | Sécurité | Mots de passe hachés (bcrypt) ; jeton de session aléatoire stocké haché ; témoin `httpOnly`, `SameSite=Lax`, `Secure` en production | `src/lib/auth.ts` |
 
@@ -54,8 +56,7 @@ l'organisation qui exploite la plateforme doit encore faire.
   la loi. L'élève en est informé, l'usage est limité à la planification des révisions et à l'affichage de la
   progression. À faire valider dans l'EFVP. Ne jamais en tirer de note ou de décision automatisée.
 
-- **Génération par IA (étape 5)** : ne pas envoyer de renseignements personnels au fournisseur d'IA (seulement le
-  contenu de cours) ; le fournisseur étant hors Québec, l'inclure dans l'EFVP.
-- **Export côté enseignant** : un export Excel des résultats est une communication de renseignements personnels :
-  limiter les colonnes au nécessaire.
+- **Génération par IA** (faite, étape 5) : Anthropic est hors Québec. Même si aucune donnée d'élève n'est envoyée,
+  un enseignant pourrait coller un renseignement personnel par erreur : inclure ce transfert dans l'EFVP et
+  vérifier les conditions de conservation des données du fournisseur pour votre compte API.
 - **Journal d'accès** : tracer les consultations de données d'élèves par le personnel de la plateforme.
