@@ -34,9 +34,15 @@ l'organisation qui exploite la plateforme doit encore faire.
 
 ## À faire par l'organisation (hors code)
 
-- [ ] **Désigner** la personne responsable de la protection des renseignements personnels (par défaut, la
-      personne ayant la plus haute autorité) et **publier** son titre et ses coordonnées : renseigner
-      `PRIVACY_OFFICER_NAME`, `PRIVACY_OFFICER_TITLE`, `PRIVACY_OFFICER_EMAIL`, `ORGANIZATION_NAME`.
+- [ ] **Désigner** la personne responsable de la protection des renseignements personnels (désignation à venir)
+      et **publier** son titre et ses coordonnées : renseigner `PRIVACY_OFFICER_NAME`, `PRIVACY_OFFICER_TITLE`,
+      `PRIVACY_OFFICER_EMAIL`, `ORGANIZATION_NAME`. Tant que `PRIVACY_OFFICER_NAME` est vide, la politique indique
+      que la fonction est exercée par la personne ayant la plus haute autorité ; `PRIVACY_OFFICER_EMAIL` doit
+      quand même pointer vers une adresse surveillée.
+- [ ] **Confirmer la loi applicable** : la politique cite la loi du secteur privé. Si la plateforme est exploitée
+      par un organisme public (par exemple un centre de services scolaire), c'est la *Loi sur l'accès aux documents
+      des organismes publics et sur la protection des renseignements personnels* qui s'applique ; les obligations
+      sont proches, mais le texte de la politique doit être adapté.
 - [ ] **Choisir l'hébergement** et renseigner `HOSTING_LOCATION`. Si les données sont hébergées hors Québec,
       réaliser d'abord une **évaluation des facteurs relatifs à la vie privée (EFVP)** et conclure une entente écrite
       avec l'hébergeur.
@@ -50,8 +56,9 @@ l'organisation qui exploite la plateforme doit encore faire.
 
 ## À prévoir dans les prochaines étapes
 
-- **Comptes des moins de 14 ans** : création par l'enseignant ou l'établissement, avec consentement parental
-  documenté (nom du parent ou tuteur, date, moyen).
+- **Moins de 14 ans** : sans objet pour la formation des adultes (aucun élève de 14 ans ou moins). L'attestation
+  « 14 ans ou plus » à l'inscription est conservée comme simple garde-fou ; aucun parcours de consentement
+  parental n'est prévu.
 - **Révision adaptative** (faite, étape 3) : l'analyse des résultats peut s'apparenter à du *profilage* au sens de
   la loi. L'élève en est informé, l'usage est limité à la planification des révisions et à l'affichage de la
   progression. À faire valider dans l'EFVP. Ne jamais en tirer de note ou de décision automatisée.

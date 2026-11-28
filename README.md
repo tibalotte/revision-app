@@ -27,6 +27,11 @@ Conçue pour respecter la Loi 25 (Québec) : voir [`docs/loi-25.md`](docs/loi-25
 Next.js 15 (App Router, Server Actions) · TypeScript · PostgreSQL · Prisma 6 · Tailwind CSS 4.
 L'authentification est faite maison : mots de passe hachés avec bcrypt, sessions stockées en base.
 
+## Déployer
+
+Voir [`docs/DEPLOIEMENT.md`](docs/DEPLOIEMENT.md) : image Docker + `docker-compose.yml` (application et PostgreSQL),
+HTTPS, sauvegardes, et choix d'un hébergement au Québec (Loi 25).
+
 ## Démarrer en local
 
 Prérequis : Node.js 20+ et PostgreSQL.

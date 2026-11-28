@@ -12,9 +12,13 @@ export const POLICY_CHANGES = [
   "Révision adaptative : vos résultats (juste ou faux, et la date) sont enregistrés pour planifier vos révisions. Le texte de vos réponses n'est pas conservé.",
 ];
 
-/** Coordonnées de la personne responsable de la protection des renseignements personnels (à publier). */
+/**
+ * Personne responsable de la protection des renseignements personnels.
+ * `name` reste null tant qu'elle n'est pas désignée : la politique indique alors que la fonction est exercée
+ * par la personne ayant la plus haute autorité de l'organisation, comme le prévoit la loi.
+ */
 export const privacyOfficer = {
-  name: process.env.PRIVACY_OFFICER_NAME || "[Nom de la personne responsable — à compléter]",
+  name: process.env.PRIVACY_OFFICER_NAME || null,
   title: process.env.PRIVACY_OFFICER_TITLE || "Responsable de la protection des renseignements personnels",
   email: process.env.PRIVACY_OFFICER_EMAIL || "[adresse courriel — à compléter]",
 };

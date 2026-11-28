@@ -17,11 +17,20 @@ export default function PrivacyPolicyPage() {
       </p>
 
       <h2>Qui est responsable de vos renseignements ?</h2>
-      <p>
-        {organizationName}. La personne responsable de la protection des renseignements personnels est{" "}
-        <strong>{privacyOfficer.name}</strong> ({privacyOfficer.title}), joignable à{" "}
-        <strong>{privacyOfficer.email}</strong>. Vous pouvez lui adresser toute question, demande ou plainte.
-      </p>
+      {privacyOfficer.name ? (
+        <p>
+          {organizationName}. La personne responsable de la protection des renseignements personnels est{" "}
+          <strong>{privacyOfficer.name}</strong> ({privacyOfficer.title}), joignable à{" "}
+          <strong>{privacyOfficer.email}</strong>. Vous pouvez lui adresser toute question, demande ou plainte.
+        </p>
+      ) : (
+        <p>
+          {organizationName}. La personne responsable de la protection des renseignements personnels sera désignée
+          sous peu et son nom sera publié ici. D&apos;ici là, comme le prévoit la loi, cette fonction est exercée par la
+          personne ayant la plus haute autorité au sein de l&apos;organisation. Pour toute question, demande ou
+          plainte, écrivez à <strong>{privacyOfficer.email}</strong>.
+        </p>
+      )}
 
       <h2>Quels renseignements recueillons-nous ?</h2>
       <p>Seulement ce qui est nécessaire au fonctionnement du service :</p>
